@@ -62,10 +62,13 @@ static void core1_main(void) {
     if (force_key) {
         // A loader or UBOOT may still hold D+ for a moment after we stop
         // talking to it; keying into that would mistake it for a fresh ROM.
-        dlog("REKEY: waiting for D+ to drop (loader watchdog / power-off)");
-        bool dropped = recovery_wait_detached(15000);
-        dlog("REKEY: %s; USB_KEY forced now",
-             dropped ? "D+ dropped" : "D+ still high after 15 s - power-cycle the FM-1");
+        // Only key into a switched-off target: keying while its firmware holds
+        // D+ up just re-enumerates that firmware. Solid red = switch it OFF.
+        dlog("REKEY: waiting for D+ to drop - switch the target OFF");
+        rgb(true, false, false);
+        while (!recovery_wait_detached(1000)) {
+        }
+        dlog("REKEY: D+ dropped; USB_KEY now - switch the target ON");
         recovery_run();
     } else if (recovery_target_attached()) {
         dlog("D+ already pulled up (FM-1 app or a waiting UBOOT) - skipping USB_KEY");

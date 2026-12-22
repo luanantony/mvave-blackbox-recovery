@@ -253,6 +253,8 @@ def wait_uboot(s: serial.Serial, console: Console | None, timeout: float) -> ser
     print("Aguardando a BlackBox entrar em WL82 UBOOT1.00...")
     print("  1) Confira que 5V/VBUS NAO esta ligado na RP2040-Zero (somente GP0=D+, GP1=D-, GND=GND).")
     print("  2) Com a BlackBox conectada nos 3 fios, LIGUE a chave de energia da BlackBox agora!")
+    print("  3) Se o LED ficar VERMELHO FIXO, a BlackBox ligou no firmware normal: DESLIGUE-a,")
+    print("     espere o LED voltar a piscar e LIGUE de novo. / Solid red: switch it OFF, then ON again.")
     t0 = time.time()
     port = s.port
     while time.time() - t0 < timeout:
@@ -283,7 +285,7 @@ def wait_uboot(s: serial.Serial, console: Console | None, timeout: float) -> ser
     if console and console.seen("D- pulled up"):
         hint = "\nDICA: o log detectou pull-up em D- -> seus fios D+ (GP0) e D- (GP1) estao invertidos!"
     elif console and console.seen("ACK"):
-        hint = "\nDICA: houve ACK no log. Desligue a BlackBox, reconecte a RP2040-Zero no PC e tente de novo."
+        hint = "\nDICA: houve ACK no log. Desligue a BlackBox, rode de novo e ligue a BlackBox quando pedir (pode levar 2-3 tentativas)."
     sys.exit(f"ERRO: BlackBox nao entrou em UBOOT1.00 dentro de {timeout:.0f} s.{hint}")
 
 
@@ -424,6 +426,9 @@ def run_backup_and_maybe_restore(args: argparse.Namespace, do_restore: bool) -> 
         # 3) Diferencas na area de app [0x06000, 0x9F000)
         sectors = diff_sectors(dump1, stock)
         print(f"\n[2/4] Setores de 4 KiB diferentes da V23 original em [0x6000, 0x9F000): {len(sectors)}")
+        if do_restore and getattr(args, "tudo", False):
+            sectors = list(range(APP_MIN, APP_END, SECTOR))
+            print(f"  --tudo: regravando TODOS os {len(sectors)} setores da V23, mesmo os ja identicos.")
         if not sectors:
             print("A flash ja esta 100% identica ao firmware original V23!")
             if do_restore:
@@ -485,6 +490,8 @@ def main() -> int:
     ap.add_argument("--fwsc", default=None, help="Caminho do .fwsc V23 (padrao: procura em firmware_blackbox/)")
     ap.add_argument("--timeout", type=float, default=300.0)
     ap.add_argument("--yes", action="store_true", help="Nao pedir confirmacao interativa")
+    ap.add_argument("--tudo", action="store_true",
+                    help="Regravar todos os 153 setores da V23, mesmo se ja estiverem identicos")
     args = ap.parse_args()
 
     if args.cmd == "selftest":

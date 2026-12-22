@@ -33,7 +33,8 @@
 #define GAP_PROBES 4
 #define GAP_PROBE_SPACING_US 35
 #define ACK_PROBE_LOWS 2
-#define DP_HIGH_TIMEOUT_MS 500
+#define DP_HIGH_TIMEOUT_MS 20         // the ROM pulls D+ up ~2 ms after a real ACK; a long wait here
+                                      // stops the key and misses the power-on window of a healthy unit
 #define PULSE_SAMPLE_US 100
 #define PULSE_LOW_SAMPLES 3         // 300 us low = not just one of our 4 us pulses
 #define HANDOFF_PULSE_MS 6000       // matches every proven run; try lower once M0 works

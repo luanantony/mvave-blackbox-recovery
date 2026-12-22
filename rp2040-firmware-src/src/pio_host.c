@@ -41,6 +41,7 @@ static uint8_t ep_in, ep_out, msc_itf;
 static tusb_desc_endpoint_t other_bulk_out;   // e.g. V15's USB-MIDI OUT, for 'm'
 static bool other_bulk_out_open;
 static bool mounted_is_v15;
+static bool mounted_not_uboot;   // e.g. the BlackBox app booted: the key was missed
 static uint32_t cbw_tag = 1;
 static volatile char pending_cmd;
 static uint64_t mount_us;
@@ -134,6 +135,14 @@ void tuh_umount_cb(uint8_t daddr) {
     uboot_ready = false;
     mounted_is_v15 = false;
     unmounted_since_us = time_us_64();
+    if (mounted_not_uboot) {
+        // The target booted its normal firmware (power-on fell outside the key)
+        // and has now been switched off: start keying again, no replug needed.
+        extern void fm1_rekey(void);
+        dlog("REKEY: non-UBOOT device detached - restarting the USB_KEY");
+        mounted_not_uboot = false;
+        fm1_rekey();
+    }
     probe_pending = false;
     inquiry_tries = 0;
     rgb(false, false, true);
@@ -295,6 +304,8 @@ static bool probe_descriptors(uint8_t daddr) {
         dlog("  stock FM-1 application; `uboot` (fm1t) or console k enters UBOOT via the soft key");
     } else if (dd.idVendor != FM1_VID || dd.idProduct != FM1_PID) {
         dlog("  not the JieLi UBOOT (%04X:%04X expected)", FM1_VID, FM1_PID);
+        dlog("  switch the target OFF: the transporter re-keys by itself, then switch it ON");
+        mounted_not_uboot = true;
     }
 
     if (tuh_descriptor_get_configuration_sync(daddr, 0, cfg_buf, 9) != XFER_RESULT_SUCCESS) {

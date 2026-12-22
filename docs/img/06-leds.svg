@@ -69,5 +69,5 @@
     <text x="600" y="547" font-weight="700" fill="#1f2328">Blinking green — Done!</text>
     <text x="600" y="565" font-size="12" fill="#57606a">BlackBox restarted on the original V23</text>
   </g>
-  <text x="480" y="592" text-anchor="middle" font-size="12" fill="#cf222e">Vermelho FIXO = falha (veja o terminal) · SOLID red = failure (check the terminal)</text>
+  <text x="480" y="592" text-anchor="middle" font-size="12" fill="#cf222e">Vermelho FIXO = desligue a BlackBox e ligue de novo (ou falha: veja o terminal) · SOLID red = switch it off and on again</text>
 </svg>

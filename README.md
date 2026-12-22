@@ -170,11 +170,15 @@ Os números das COM mudam de PC para PC. Se aparecer erro, veja [Problemas comun
 9. No fim aparece **`CONCLUIDO!`** e o LED fica **verde piscando**. A BlackBox reinicia sozinha na V23.
 10. Desligue a BlackBox, tire o cabo da RP2040 e ligue de novo normalmente. Depois disso o M-UPGRADE volta a enxergar a pedaleira e você pode atualizar pelo caminho oficial.
 
+Se o LED ficar **vermelho fixo** logo depois de ligar a BlackBox, ela iniciou o firmware normal (a chave caiu fora do instante certo). **Desligue a BlackBox**: a RP2040 volta a piscar sozinha. Ligue de novo. Pode levar 2 ou 3 tentativas, sem desconectar nada e sem fechar o programa.
+
 Se o programa não conseguir entrar no modo de gravação em 5 minutos, ele desiste sem gravar. Desligue a BlackBox e tente de novo.
 
 O backup completo fica em `backups/<data_hora>/`. **Guarde e não publique esses arquivos**: eles têm o MAC e dados únicos da sua pedaleira.
 
 Para só fazer o backup, sem gravar nada, use **`3_SO_BACKUP.bat`**.
+
+Para regravar **todos os 153 setores** da V23, mesmo que a pedaleira já esteja na V23, use **`4_REGRAVAR_TUDO_V23.bat`**. Ele faz o mesmo backup duplo, pede `SIM` e verifica tudo no fim.
 
 ### Tabela dos LEDs
 
@@ -190,7 +194,8 @@ Para só fazer o backup, sem gravar nada, use **`3_SO_BACKUP.bat`**.
 | 🩵 Ciano | Lendo a flash (backup ou verificação) | Aguardar |
 | 🟣 Roxo **piscando** | Gravando os setores | **Não desconectar** |
 | 🟢 Verde **piscando** | **Concluído!** BlackBox reiniciada na V23 | Pode desconectar |
-| 🔴 Vermelho **fixo** | Falha em alguma etapa | Ler a mensagem no terminal |
+| 🔴 Vermelho **fixo** | A BlackBox ligou no firmware normal, ou a RP2040 espera você desligá-la | **Desligar a BlackBox**; quando o LED voltar a piscar, ligar de novo |
+| 🔴 Vermelho **fixo** durante leitura/gravação | Falha em alguma etapa | Ler a mensagem no terminal |
 
 ### Problemas comuns
 
@@ -203,6 +208,7 @@ Para só fazer o backup, sem gravar nada, use **`3_SO_BACKUP.bat`**.
 | LED fica piscando vermelho e nunca fica amarelo | Confira D+ no GP0 e D− no GP1 (não inverta), confira o GND. Desligue a BlackBox, espere 5 s e ligue de novo. Bateria fraca também atrapalha. |
 | Erro de porta COM ocupada | Feche o M-UPGRADE, o Thonny, monitores seriais e o Arduino IDE. |
 | `a area de boot ... difere da V23` | O bootloader da sua BlackBox não é o da V23. O programa para por segurança. Abra uma *Issue* com o log da pasta `backups/`. |
+| Vermelho fixo logo depois de ligar a BlackBox | A pedaleira iniciou o firmware normal. Desligue a BlackBox, espere o LED voltar a piscar e ligue de novo. |
 | Vermelho fixo durante a gravação | Não desligue nada, rode o `2_RESTAURAR_V23.bat` de novo. Ele recomeça a partir do que estiver diferente. |
 
 ### O que tem neste repositório
@@ -211,6 +217,7 @@ Para só fazer o backup, sem gravar nada, use **`3_SO_BACKUP.bat`**.
 1_TESTAR_RP2040.bat          teste (não grava nada)
 2_RESTAURAR_V23.bat          restauração completa da V23
 3_SO_BACKUP.bat              só backup de 1 MiB
+4_REGRAVAR_TUDO_V23.bat      regrava os 153 setores mesmo se já estiver na V23
 firmware_rp2040/             arquivos .uf2 prontos para a RP2040
 firmware_blackbox/           coloque aqui o .fwsc oficial da V23
 programa/restaurar_v23.py    programa principal (backup, comparação, gravação, verificação)
@@ -227,6 +234,7 @@ python programa/restaurar_v23.py selftest     # confere o .fwsc
 python programa/restaurar_v23.py ports        # acha a RP2040
 python programa/restaurar_v23.py dump         # só backup
 python programa/restaurar_v23.py restore      # backup + restauração
+python programa/restaurar_v23.py restore --tudo      # regrava todos os setores
 python programa/restaurar_v23.py restore --fwsc "caminho/BlackBox v23.fwsc"
 ```
 
@@ -265,7 +273,7 @@ O LED só é ativado com `PICO_BOARD=waveshare_rp2040_zero`.
 
 ### Créditos e licenças
 
-- **[FM-1-transporter](https://github.com/kurogedelic/FM-1-transporter)** © 2026 kurogedelic, MIT: base do firmware da RP2040 (código em `rp2040-firmware-src/`, licença original mantida). Este repositório acrescenta o LED de status.
+- **[FM-1-transporter](https://github.com/kurogedelic/FM-1-transporter)** © 2026 kurogedelic, MIT: base do firmware da RP2040 (código em `rp2040-firmware-src/`, licença original mantida). Este repositório acrescenta o LED de status, uma espera curta (20 ms) depois de respostas falsas na chave e uma nova chave automática quando a pedaleira liga no firmware normal e é desligada.
 - **[jl-uboot-tool](https://github.com/kagaimiq/jl-uboot-tool)** de kagaimiq: o `wl82loader.bin` (loader de flash da JieLi) vai embutido nos `.uf2` prontos, e algumas rotinas foram portadas dele.
 - **[Pico-PIO-USB](https://github.com/sekigon-gonnoc/Pico-PIO-USB)** de sekigon-gonnoc, MIT.
 - Formato UFW/ENC da JieLi documentado pela comunidade (kagaimiq, jl-misctools).
@@ -430,11 +438,15 @@ The COM numbers vary between PCs. If you get an error, see [Troubleshooting](#tr
 9. At the end you see **`CONCLUIDO!`** ("done") and the LED **blinks green**. The BlackBox restarts on V23 by itself.
 10. Switch the BlackBox off, unplug the RP2040 cable and power it on normally. M-UPGRADE will see the pedal again and you can update through the official route.
 
+If the LED turns **solid red** right after you switch the BlackBox on, it started its normal firmware (the key missed the right moment). **Switch the BlackBox off**: the RP2040 starts blinking again by itself. Switch it on again. It may take 2 or 3 tries, without unplugging anything or closing the program.
+
 If the program can't enter flashing mode within 5 minutes, it gives up without writing. Switch the BlackBox off and try again.
 
 The full backup is saved in `backups/<date_time>/`. **Keep it and never publish it**: it contains your pedal's MAC and unique data.
 
 To make a backup only, without writing, use **`3_SO_BACKUP.bat`**.
+
+To rewrite **all 153 sectors** of V23, even if the pedal is already on V23, use **`4_REGRAVAR_TUDO_V23.bat`**. It makes the same double backup, asks for `SIM` and verifies everything at the end.
 
 ### LED table
 
@@ -450,7 +462,8 @@ To make a backup only, without writing, use **`3_SO_BACKUP.bat`**.
 | 🩵 Cyan | Reading flash (backup or verify) | Wait |
 | 🟣 **Blinking** purple | Writing sectors | **Do not unplug** |
 | 🟢 **Blinking** green | **Done!** BlackBox restarted on V23 | You can unplug |
-| 🔴 **Solid** red | A step failed | Read the message in the terminal |
+| 🔴 **Solid** red | The BlackBox started its normal firmware, or the RP2040 is waiting for you to switch it off | **Switch the BlackBox off**; when the LED blinks again, switch it on |
+| 🔴 **Solid** red while reading/writing | A step failed | Read the message in the terminal |
 
 ### Troubleshooting
 
@@ -465,6 +478,7 @@ The program messages are in Portuguese; the key ones are translated below.
 | LED keeps blinking red and never turns yellow | Check D+ on GP0 and D− on GP1 (not swapped) and GND. Switch the BlackBox off, wait 5 s and on again. A flat battery can also cause this. |
 | COM port busy | Close M-UPGRADE, Thonny, serial monitors and Arduino IDE. |
 | `a area de boot ... difere da V23` (boot area differs) | Your BlackBox bootloader is not the V23 one. The program stops for safety. Open an *Issue* with the log from `backups/`. |
+| Solid red right after switching the BlackBox on | The pedal started its normal firmware. Switch it off, wait for the LED to blink again and switch it on. |
 | Solid red while writing | Don't unplug, run `2_RESTAURAR_V23.bat` again. It resumes from whatever still differs. |
 
 ### Repository contents
@@ -473,6 +487,7 @@ The program messages are in Portuguese; the key ones are translated below.
 1_TESTAR_RP2040.bat          test (writes nothing)
 2_RESTAURAR_V23.bat          full V23 restore
 3_SO_BACKUP.bat              1 MiB backup only
+4_REGRAVAR_TUDO_V23.bat      rewrites all 153 sectors even if already on V23
 firmware_rp2040/             ready-made .uf2 files for the RP2040
 firmware_blackbox/           put the official V23 .fwsc here
 programa/restaurar_v23.py    main program (backup, compare, write, verify)
@@ -489,6 +504,7 @@ python programa/restaurar_v23.py selftest     # check the .fwsc
 python programa/restaurar_v23.py ports        # find the RP2040
 python programa/restaurar_v23.py dump         # backup only
 python programa/restaurar_v23.py restore      # backup + restore
+python programa/restaurar_v23.py restore --tudo      # rewrite every sector
 python programa/restaurar_v23.py restore --fwsc "path/BlackBox v23.fwsc"
 ```
 
@@ -527,7 +543,7 @@ The LED is only enabled with `PICO_BOARD=waveshare_rp2040_zero`.
 
 ### Credits and licenses
 
-- **[FM-1-transporter](https://github.com/kurogedelic/FM-1-transporter)** © 2026 kurogedelic, MIT: base of the RP2040 firmware (source in `rp2040-firmware-src/`, original license kept). This repository adds the status LED.
+- **[FM-1-transporter](https://github.com/kurogedelic/FM-1-transporter)** © 2026 kurogedelic, MIT: base of the RP2040 firmware (source in `rp2040-firmware-src/`, original license kept). This repository adds the status LED, a short (20 ms) wait after false key ACKs, and an automatic re-key when the pedal boots its normal firmware and is switched off.
 - **[jl-uboot-tool](https://github.com/kagaimiq/jl-uboot-tool)** by kagaimiq: `wl82loader.bin` (JieLi flash loader) is embedded in the prebuilt `.uf2` files, and some routines were ported from it.
 - **[Pico-PIO-USB](https://github.com/sekigon-gonnoc/Pico-PIO-USB)** by sekigon-gonnoc, MIT.
 - JieLi UFW/ENC format documented by the community (kagaimiq, jl-misctools).

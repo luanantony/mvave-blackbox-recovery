@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="960" height="560" fill="#ffffff"/>
+  <text x="480" y="36" text-anchor="middle" font-size="22" font-weight="700" fill="#1f2328">RP2040-Zero — onde soldar · where to solder</text>
+  <text x="480" y="60" text-anchor="middle" font-size="13" fill="#57606a">Vista de cima, conector USB-C para cima · Top view, USB-C facing up</text>
+
+  <!-- placa -->
+  <g transform="translate(355,95)">
+    <rect x="0" y="0" width="250" height="400" rx="14" fill="#1a7f37" stroke="#116329" stroke-width="3"/>
+    <rect x="85" y="-16" width="80" height="44" rx="10" fill="#afb8c1" stroke="#6e7781" stroke-width="2"/>
+    <text x="125" y="12" text-anchor="middle" font-size="12" font-weight="700" fill="#24292f">USB-C</text>
+    <rect x="80" y="150" width="90" height="90" fill="#24292f"/>
+    <text x="125" y="200" text-anchor="middle" font-size="14" fill="#d0d7de">RP2040</text>
+    <!-- LED -->
+    <rect x="160" y="60" width="26" height="26" rx="3" fill="#f6f8fa" stroke="#6e7781"/>
+    <circle cx="173" cy="73" r="8" fill="#0969da"/>
+    <text x="173" y="104" text-anchor="middle" font-size="11" fill="#ffffff">LED RGB</text>
+    <!-- botoes -->
+    <rect x="58" y="300" width="44" height="30" rx="4" fill="#d0d7de" stroke="#6e7781"/>
+    <circle cx="80" cy="315" r="9" fill="#6e7781"/>
+    <text x="80" y="348" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">BOOT</text>
+    <rect x="148" y="300" width="44" height="30" rx="4" fill="#d0d7de" stroke="#6e7781"/>
+    <circle cx="170" cy="315" r="9" fill="#6e7781"/>
+    <text x="170" y="348" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">RESET</text>
+
+    <!-- furos esquerda -->
+    <g font-size="13" font-weight="700">
+      <g transform="translate(18,52)">
+        <circle r="10" fill="#d4a72c" stroke="#9a6700" stroke-width="2"/><circle r="4" fill="#1a7f37"/>
+      </g>
+      <g transform="translate(18,92)">
+        <circle r="10" fill="#d4a72c" stroke="#9a6700" stroke-width="2"/><circle r="4" fill="#1a7f37"/>
+      </g>
+      <g transform="translate(18,132)">
+        <circle r="10" fill="#d4a72c" stroke="#9a6700" stroke-width="2"/><circle r="4" fill="#1a7f37"/>
+      </g>
+      <g fill="#d4a72c" stroke="#9a6700" stroke-width="2">
+        <circle cx="18" cy="172" r="10"/><circle cx="18" cy="212" r="10"/><circle cx="18" cy="252" r="10"/>
+        <circle cx="18" cy="292" r="10"/><circle cx="18" cy="332" r="10"/><circle cx="18" cy="372" r="10"/>
+        <circle cx="232" cy="132" r="10"/><circle cx="232" cy="172" r="10"/><circle cx="232" cy="212" r="10"/>
+        <circle cx="232" cy="252" r="10"/><circle cx="232" cy="292" r="10"/><circle cx="232" cy="332" r="10"/>
+        <circle cx="232" cy="372" r="10"/>
+      </g>
+      <g transform="translate(232,52)">
+        <circle r="10" fill="#d4a72c" stroke="#9a6700" stroke-width="2"/><circle r="4" fill="#1a7f37"/>
+      </g>
+      <g transform="translate(232,92)">
+        <circle r="10" fill="#d4a72c" stroke="#9a6700" stroke-width="2"/><circle r="4" fill="#1a7f37"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- rotulos esquerda -->
+  <g font-size="14" font-weight="700">
+    <text x="345" y="152" text-anchor="end" fill="#cf222e">5V  ✗</text>
+    <text x="345" y="192" text-anchor="end" fill="#24292f">GND</text>
+    <text x="345" y="232" text-anchor="end" fill="#cf222e">3V3  ✗</text>
+    <g fill="#8c959f" font-weight="400">
+      <text x="345" y="272" text-anchor="end">GP29</text><text x="345" y="312" text-anchor="end">GP28</text>
+      <text x="345" y="352" text-anchor="end">GP27</text><text x="345" y="392" text-anchor="end">GP26</text>
+      <text x="345" y="432" text-anchor="end">GP15</text><text x="345" y="472" text-anchor="end">GP14</text>
+    </g>
+  </g>
+  <!-- rotulos direita -->
+  <g font-size="14" font-weight="700">
+    <text x="615" y="152" fill="#1a7f37">GP0</text>
+    <text x="615" y="192" fill="#57606a">GP1</text>
+    <g fill="#8c959f" font-weight="400">
+      <text x="615" y="232">GP2</text><text x="615" y="272">GP3</text><text x="615" y="312">GP4</text>
+      <text x="615" y="352">GP5</text><text x="615" y="392">GP6</text><text x="615" y="432">GP7</text>
+      <text x="615" y="472">GP8</text>
+    </g>
+  </g>
+
+  <!-- fios e legendas -->
+  <g stroke-linecap="round" fill="none" stroke-width="6">
+    <path d="M660 147 h120" stroke="#2da44e"/>
+    <path d="M660 187 h120" stroke="#d0d7de"/>
+    <path d="M300 187 h-120" stroke="#24292f"/>
+  </g>
+  <g font-size="14">
+    <text x="790" y="143" font-weight="700" fill="#1a7f37">D+ (verde)</text>
+    <text x="790" y="160" fill="#57606a" font-size="12">D+ (green)</text>
+    <text x="790" y="183" font-weight="700" fill="#24292f">D− (branco)</text>
+    <text x="790" y="200" fill="#57606a" font-size="12">D− (white)</text>
+    <text x="170" y="183" text-anchor="end" font-weight="700" fill="#24292f">GND (preto)</text>
+    <text x="170" y="200" text-anchor="end" fill="#57606a" font-size="12">GND (black)</text>
+  </g>
+
+  <rect x="40" y="505" width="880" height="40" rx="8" fill="#fff8c5" stroke="#d4a72c"/>
+  <text x="480" y="522" text-anchor="middle" font-size="13" fill="#7d4e00">Solde só 3 fios: GP0, GP1 e GND. Nunca ligue 5V nem 3V3 na BlackBox. Confira os nomes impressos na sua placa.</text>
+  <text x="480" y="538" text-anchor="middle" font-size="12" fill="#7d4e00">Solder only 3 wires: GP0, GP1 and GND. Never connect 5V or 3V3 to the BlackBox. Check the labels printed on your board.</text>
+</svg>

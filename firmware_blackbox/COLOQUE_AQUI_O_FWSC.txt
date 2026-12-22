@@ -1,0 +1,9 @@
+PT: Coloque nesta pasta o firmware OFICIAL "BlackBox v23" (.fwsc) baixado da M-VAVE.
+    O nome do arquivo nao importa; o programa confere o SHA-256:
+    67b087c9bd2aae98f09d63d70a6ab7fbe54826c4389b0dc874a4f183ab84415c
+
+EN: Put the OFFICIAL "BlackBox v23" firmware (.fwsc) downloaded from M-VAVE in this folder.
+    The file name does not matter; the program checks the SHA-256 above.
+
+Este repositorio nao distribui o firmware da M-VAVE.
+This repository does not redistribute M-VAVE's firmware.

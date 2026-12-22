@@ -1,0 +1,16 @@
+# Backups contem dados unicos do SEU pedal (MAC, configuracoes). Nunca publique.
+# Backups hold data unique to YOUR pedal (MAC, settings). Never publish them.
+backups/
+
+# Firmware da M-VAVE: cada pessoa baixa o seu.
+# M-VAVE firmware: everyone downloads their own copy.
+*.fwsc
+*.fota
+*.mrec
+flash.stock.bin
+*.bin
+
+programa/_libs/
+__pycache__/
+*.pyc
+rp2040-firmware-src/build/

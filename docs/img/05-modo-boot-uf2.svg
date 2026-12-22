@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="960" height="400" fill="#ffffff"/>
+  <text x="480" y="36" text-anchor="middle" font-size="22" font-weight="700" fill="#1f2328">Gravar o firmware na RP2040-Zero · Flash the RP2040-Zero</text>
+
+  <!-- 1 segurar BOOT -->
+  <g transform="translate(20,60)">
+    <rect width="215" height="280" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+    <circle cx="26" cy="28" r="16" fill="#0969da"/><text x="26" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">1</text>
+    <text x="50" y="26" font-size="14" font-weight="700" fill="#1f2328">Segure BOOT</text>
+    <text x="50" y="42" font-size="11" fill="#57606a">Hold BOOT</text>
+    <rect x="62" y="70" width="90" height="130" rx="8" fill="#1a7f37"/>
+    <rect x="89" y="60" width="36" height="16" rx="4" fill="#afb8c1"/>
+    <rect x="72" y="160" width="30" height="22" rx="3" fill="#d0d7de"/><circle cx="87" cy="171" r="6" fill="#6e7781"/>
+    <text x="87" y="196" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">BOOT</text>
+    <path d="M60 230 C 70 205, 80 195, 86 182" stroke="#cf222e" stroke-width="4" fill="none" marker-end="url(#a)"/>
+    <defs><marker id="a" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#cf222e"/></marker></defs>
+    <text x="107" y="250" text-anchor="middle" font-size="12" fill="#1f2328">Aperte e NÃO solte.</text>
+    <text x="107" y="266" text-anchor="middle" font-size="11" fill="#57606a">Press and keep holding.</text>
+  </g>
+
+  <!-- 2 conectar -->
+  <g transform="translate(255,60)">
+    <rect width="215" height="280" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+    <circle cx="26" cy="28" r="16" fill="#0969da"/><text x="26" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">2</text>
+    <text x="50" y="26" font-size="14" font-weight="700" fill="#1f2328">Conecte no PC</text>
+    <text x="50" y="42" font-size="11" fill="#57606a">Plug into the PC</text>
+    <rect x="62" y="110" width="90" height="100" rx="8" fill="#1a7f37"/>
+    <rect x="89" y="100" width="36" height="16" rx="4" fill="#afb8c1"/>
+    <path d="M107 100 V 70" stroke="#24292f" stroke-width="7"/>
+    <text x="107" y="240" text-anchor="middle" font-size="12" fill="#1f2328">Com BOOT apertado, ligue</text>
+    <text x="107" y="256" text-anchor="middle" font-size="12" fill="#1f2328">o cabo. Depois solte.</text>
+    <text x="107" y="274" text-anchor="middle" font-size="11" fill="#57606a">Plug in, then release BOOT.</text>
+  </g>
+
+  <!-- 3 drive -->
+  <g transform="translate(490,60)">
+    <rect width="215" height="280" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+    <circle cx="26" cy="28" r="16" fill="#0969da"/><text x="26" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">3</text>
+    <text x="50" y="26" font-size="14" font-weight="700" fill="#1f2328">Drive RPI-RP2</text>
+    <text x="50" y="42" font-size="11" fill="#57606a">RPI-RP2 drive</text>
+    <rect x="35" y="80" width="145" height="110" rx="6" fill="#ffffff" stroke="#8c959f"/>
+    <rect x="35" y="80" width="145" height="20" rx="6" fill="#d0d7de"/>
+    <text x="45" y="95" font-size="11" fill="#24292f">RPI-RP2 (E:)</text>
+    <rect x="50" y="115" width="26" height="30" rx="2" fill="#0969da"/>
+    <text x="88" y="128" font-size="10" fill="#24292f">INDEX.HTM</text>
+    <rect x="50" y="152" width="26" height="30" rx="2" fill="#0969da"/>
+    <text x="88" y="168" font-size="10" fill="#24292f">INFO_UF2.TXT</text>
+    <text x="107" y="240" text-anchor="middle" font-size="12" fill="#1f2328">Aparece um "pendrive"</text>
+    <text x="107" y="256" text-anchor="middle" font-size="12" fill="#1f2328">chamado RPI-RP2.</text>
+    <text x="107" y="274" text-anchor="middle" font-size="11" fill="#57606a">A USB drive appears.</text>
+  </g>
+
+  <!-- 4 copiar -->
+  <g transform="translate(725,60)">
+    <rect width="215" height="280" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+    <circle cx="26" cy="28" r="16" fill="#0969da"/><text x="26" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">4</text>
+    <text x="50" y="26" font-size="14" font-weight="700" fill="#1f2328">Copie o .uf2</text>
+    <text x="50" y="42" font-size="11" fill="#57606a">Copy the .uf2</text>
+    <rect x="30" y="75" width="155" height="34" rx="5" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="107" y="90" text-anchor="middle" font-size="10" font-weight="700" fill="#0550ae">blackbox-v23-</text>
+    <text x="107" y="103" text-anchor="middle" font-size="10" font-weight="700" fill="#0550ae">transporter-led.uf2</text>
+    <path d="M107 112 V 142" stroke="#0969da" stroke-width="4" marker-end="url(#b)"/>
+    <defs><marker id="b" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0969da"/></marker></defs>
+    <rect x="62" y="150" width="90" height="60" rx="8" fill="#1a7f37"/>
+    <circle cx="135" cy="166" r="9" fill="#0969da" stroke="#fff" stroke-width="2"/>
+    <text x="107" y="240" text-anchor="middle" font-size="12" fill="#1f2328">O drive some e o LED</text>
+    <text x="107" y="256" text-anchor="middle" font-size="12" fill="#1f2328">acende AZUL. Pronto!</text>
+    <text x="107" y="274" text-anchor="middle" font-size="11" fill="#57606a">Drive closes, LED turns BLUE.</text>
+  </g>
+
+  <text x="480" y="372" text-anchor="middle" font-size="13" fill="#57606a">Isso só precisa ser feito uma vez. O firmware fica gravado na RP2040.</text>
+  <text x="480" y="390" text-anchor="middle" font-size="12" fill="#8c959f">You only need to do this once; the firmware stays on the RP2040.</text>
+</svg>

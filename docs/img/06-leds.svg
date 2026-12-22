@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="960" height="600" fill="#ffffff"/>
+  <text x="480" y="36" text-anchor="middle" font-size="22" font-weight="700" fill="#1f2328">LED da RP2040-Zero · RP2040-Zero LED</text>
+  <text x="480" y="58" text-anchor="middle" font-size="13" fill="#57606a">Na ordem em que aparecem · In the order they appear</text>
+
+  <g font-size="14">
+    <!-- header -->
+    <text x="130" y="92" text-anchor="middle" font-weight="700" fill="#57606a">LED</text>
+    <text x="230" y="92" font-weight="700" fill="#57606a">Português</text>
+    <text x="600" y="92" font-weight="700" fill="#57606a">English</text>
+    <line x1="40" y1="102" x2="920" y2="102" stroke="#d0d7de"/>
+
+    <!-- 1 azul -->
+    <circle cx="130" cy="130" r="18" fill="#0969da"/>
+    <text x="230" y="127" font-weight="700" fill="#1f2328">Azul</text>
+    <text x="230" y="145" font-size="12" fill="#57606a">Ligada, aguardando (ou BlackBox desconectou)</text>
+    <text x="600" y="127" font-weight="700" fill="#1f2328">Blue</text>
+    <text x="600" y="145" font-size="12" fill="#57606a">Powered, waiting (or BlackBox detached)</text>
+
+    <!-- 2 vermelho piscando -->
+    <circle cx="130" cy="190" r="24" fill="none" stroke="#cf222e" stroke-width="3" stroke-dasharray="5 5"/>
+    <circle cx="130" cy="190" r="18" fill="#cf222e"/>
+    <text x="230" y="187" font-weight="700" fill="#1f2328">Vermelho piscando</text>
+    <text x="230" y="205" font-size="12" fill="#57606a">Enviando a chave: LIGUE a BlackBox agora</text>
+    <text x="600" y="187" font-weight="700" fill="#1f2328">Blinking red</text>
+    <text x="600" y="205" font-size="12" fill="#57606a">Sending the key: switch the BlackBox ON now</text>
+
+    <!-- 3 amarelo -->
+    <circle cx="130" cy="250" r="18" fill="#d4a72c"/>
+    <text x="230" y="247" font-weight="700" fill="#1f2328">Amarelo</text>
+    <text x="230" y="265" font-size="12" fill="#57606a">A BlackBox aceitou a chave (ACK)</text>
+    <text x="600" y="247" font-weight="700" fill="#1f2328">Yellow</text>
+    <text x="600" y="265" font-size="12" fill="#57606a">BlackBox accepted the key (ACK)</text>
+
+    <!-- 4 branco -->
+    <circle cx="130" cy="310" r="18" fill="#f6f8fa" stroke="#8c959f" stroke-width="2"/>
+    <text x="230" y="307" font-weight="700" fill="#1f2328">Branco</text>
+    <text x="230" y="325" font-size="12" fill="#57606a">A RP2040 assumiu a USB da BlackBox</text>
+    <text x="600" y="307" font-weight="700" fill="#1f2328">White</text>
+    <text x="600" y="325" font-size="12" fill="#57606a">RP2040 took over the BlackBox USB</text>
+
+    <!-- 5 verde -->
+    <circle cx="130" cy="370" r="18" fill="#2da44e"/>
+    <text x="230" y="367" font-weight="700" fill="#1f2328">Verde fixo</text>
+    <text x="230" y="385" font-size="12" fill="#57606a">Modo de gravação (UBOOT) pronto</text>
+    <text x="600" y="367" font-weight="700" fill="#1f2328">Solid green</text>
+    <text x="600" y="385" font-size="12" fill="#57606a">Flash mode (UBOOT) ready</text>
+
+    <!-- 6 ciano -->
+    <circle cx="130" cy="430" r="18" fill="#1b9aaa"/>
+    <text x="230" y="427" font-weight="700" fill="#1f2328">Ciano</text>
+    <text x="230" y="445" font-size="12" fill="#57606a">Lendo a flash (backup / verificação)</text>
+    <text x="600" y="427" font-weight="700" fill="#1f2328">Cyan</text>
+    <text x="600" y="445" font-size="12" fill="#57606a">Reading flash (backup / verify)</text>
+
+    <!-- 7 roxo -->
+    <circle cx="130" cy="490" r="24" fill="none" stroke="#8250df" stroke-width="3" stroke-dasharray="5 5"/>
+    <circle cx="130" cy="490" r="18" fill="#8250df"/>
+    <text x="230" y="487" font-weight="700" fill="#1f2328">Roxo piscando — NÃO desconecte</text>
+    <text x="230" y="505" font-size="12" fill="#57606a">Gravando os setores da V23</text>
+    <text x="600" y="487" font-weight="700" fill="#1f2328">Blinking purple — DO NOT unplug</text>
+    <text x="600" y="505" font-size="12" fill="#57606a">Writing the V23 sectors</text>
+
+    <!-- 8 verde piscando -->
+    <circle cx="130" cy="550" r="24" fill="none" stroke="#2da44e" stroke-width="3" stroke-dasharray="5 5"/>
+    <circle cx="130" cy="550" r="18" fill="#2da44e"/>
+    <text x="230" y="547" font-weight="700" fill="#1f2328">Verde piscando — Concluído!</text>
+    <text x="230" y="565" font-size="12" fill="#57606a">BlackBox reiniciada na V23 original</text>
+    <text x="600" y="547" font-weight="700" fill="#1f2328">Blinking green — Done!</text>
+    <text x="600" y="565" font-size="12" fill="#57606a">BlackBox restarted on the original V23</text>
+  </g>
+  <text x="480" y="592" text-anchor="middle" font-size="12" fill="#cf222e">Vermelho FIXO = falha (veja o terminal) · SOLID red = failure (check the terminal)</text>
+</svg>

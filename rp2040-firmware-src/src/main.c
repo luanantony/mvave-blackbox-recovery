@@ -42,6 +42,11 @@ static void core1_main(void) {
     sleep_ms(200);
 
     printf("\nBlackBox V23 Recovery Transporter\n");
+#if FM1T_FORCE
+    printf("FORCE build: writes allowed in 0x0000-0xB1FFF\n");
+#elif FM1T_BOOT_REPAIR
+    printf("BOOT REPAIR build: writes allowed in 0x4000-0x9EFFF\n");
+#endif
 #if defined(WAVESHARE_RP2040_ZERO)
     printf("RP2040-Zero: D+=GP0 D-=GP1 GND=GND (VBUS desconectado!), PIO host on PIO1\n");
     printf("Deixe a BlackBox DESLIGADA e ligue ela quando o script pedir.\n");

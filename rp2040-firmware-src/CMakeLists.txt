@@ -49,6 +49,12 @@ else()
     message(WARNING "FM-1 Transporter: ${FM1T_LOADER_BIN} not found; building without the flash loader")
 endif()
 
+# Separate build for units whose V23 bootloader tail (0x4000-0x5FFF) was
+# overwritten. Never the default: the normal firmware refuses that range.
+option(FM1T_BOOT_REPAIR "Allow writes to 0x4000-0x5FFF (bootloader tail)" OFF)
+# Forced V23 install without backup: whole bootloader and app, settings erased.
+option(FM1T_FORCE "Allow writes to 0x0000-0xB1FFF" OFF)
+
 function(fm1t_add_firmware TARGET)
     add_executable(${TARGET}
         src/main.c
@@ -66,7 +72,10 @@ function(fm1t_add_firmware TARGET)
 
     # tusb_config.h, generated wl82loader.h
     target_include_directories(${TARGET} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src ${FM1T_GEN_DIR})
-    target_compile_definitions(${TARGET} PRIVATE FM1T_HAVE_LOADER=${FM1T_HAVE_LOADER})
+    target_compile_definitions(${TARGET} PRIVATE
+        FM1T_HAVE_LOADER=${FM1T_HAVE_LOADER}
+        FM1T_BOOT_REPAIR=$<BOOL:${FM1T_BOOT_REPAIR}>
+        FM1T_FORCE=$<BOOL:${FM1T_FORCE}>)
 
     target_link_libraries(${TARGET}
         pico_stdlib

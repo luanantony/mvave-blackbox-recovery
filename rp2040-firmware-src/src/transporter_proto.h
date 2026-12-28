@@ -17,7 +17,8 @@
 //   wsec <addr> <crc32>\n <4096 raw bytes>
 //                         -> OK | ERR <why>   (erase + write + read-back verify)
 //
-// Writes are accepted only for whole 4 KiB sectors in [0x6000, 0x9F000) (BlackBox V23 build);
+// Writes are accepted only for whole 4 KiB sectors in [JL_WRITE_MIN, JL_WRITE_END)
+// (0x6000-0x9F000 in the normal BlackBox V23 build, see jieli_uboot.h);
 // see jieli_uboot.h. No block/chip erase exists.
 
 // core 0: feed bytes received on CDC 1; drain queued output to CDC 1.

@@ -19,8 +19,24 @@
 #define JL_IO_SIZE 512          // loader upload and flash write chunk
 #define JL_READ_MAX 4096        // largest READ_FLASH we issue (see jl_read_chunk)
 #define JL_SECTOR_SIZE 0x1000
+// BOOT REPAIR build (-DFM1T_BOOT_REPAIR=ON): also opens the bootloader tail
+// 0x4000-0x5FFF, which older-layout firmware (app at 0x4000) overwrites on a
+// V23 unit. The JLFS table and uboot start (0x0000-0x3FFF) stay refused.
+//
+// FORCE build (-DFM1T_FORCE=ON): whole V23 image (0x0000-0x9EFFF) plus the
+// settings area 0x9F000-0xB1FFF, which V23 recreates when blank. Still refused:
+// updater leftovers (0xB2000), BTIF (0xBE000), USR = factory amps/cabs/presets
+// (0xBF000, not part of the .fwsc) and key_mac (0xFF000).
+#if FM1T_FORCE
+#define JL_WRITE_MIN 0x0000
+#define JL_WRITE_END 0xB2000
+#elif FM1T_BOOT_REPAIR
+#define JL_WRITE_MIN 0x4000
+#define JL_WRITE_END 0x9F000
+#else
 #define JL_WRITE_MIN 0x6000
 #define JL_WRITE_END 0x9F000
+#endif
 
 typedef struct {
     uint16_t chip_key;

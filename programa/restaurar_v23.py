@@ -4,7 +4,10 @@
 Full backup and safe restore of the original M-VAVE BlackBox V23 firmware via an RP2040-Zero.
 https://github.com/luanantony/mvave-blackbox-recovery  (GPL-3.0)
 
-Fluxo padrao:
+Modos: restore (padrao), restore --tudo, reparar-boot (fim do bootloader) e forcar (sem backup).
+Cada um exige o .uf2 correspondente na RP2040; veja o README.
+
+Fluxo padrao (restore):
   1. Encontra o dongle RP2040-Zero (USB 2E8A:000A, portas console + data).
   2. Aguarda a BlackBox entrar em WL82 UBOOT1.00 (ROM fixa do AC791N).
   3. Valida chip key (980F) e janela de escrita travada no firmware (6000-9F000).
@@ -43,6 +46,11 @@ SECTOR = 0x1000
 APP_MIN = 0x6000
 APP_END = 0x9F000              # flash.bin da V23 = 651,264 B (0x9F000)
 EXPECTED_WIN = "6000-9F000"
+# Modo "reparar-boot": tambem regrava o fim do bootloader da V23. Um firmware feito para
+# as versoes ate a 020 (app em 0x4000) sobrescreve [0x4000, 0x6000) numa V23 (app em 0x6000).
+# Exige o firmware .uf2 separado, que anuncia a janela abaixo.
+BOOT_FIX_MIN = 0x4000
+BOOT_FIX_WIN = "4000-9F000"
 EXPECTED_KEY = "980F"
 
 EXPECTED_FWSC_SHA256 = "67b087c9bd2aae98f09d63d70a6ab7fbe54826c4389b0dc874a4f183ab84415c"
@@ -52,6 +60,14 @@ HERE = Path(__file__).resolve().parent          # <repo>/programa
 ROOT = HERE.parent                               # <repo>
 FW_DIR = ROOT / "firmware_blackbox"
 UF2_NAME = "firmware_rp2040/blackbox-v23-transporter-led.uf2"
+UF2_BOOT_NAME = "firmware_rp2040/blackbox-v23-reparo-boot-led.uf2"
+# Modo "forcar": grava a V23 inteira (bootloader e app) e apaga as configuracoes, sem backup.
+# A V23 recria [0x9F000, 0xB2000) quando encontra essa area vazia (visto numa pedaleira real).
+# [0xBF000, 0xFF000) guarda os amps, caixas e presets de fabrica, que NAO vem no .fwsc:
+# apagar sem backup seria uma perda definitiva, por isso fica de fora.
+FORCE_END = 0xB2000
+FORCE_WIN = "0-B2000"
+UF2_FORCE_NAME = "firmware_rp2040/blackbox-v23-forcar-led.uf2"
 
 sys.path.insert(0, str(HERE))
 from fwsc_extract import extract_flash  # noqa: E402
@@ -110,10 +126,10 @@ def load_verified_stock(fwsc_arg: str | None) -> bytes:
     return stock
 
 
-def diff_sectors(current: bytes, stock: bytes) -> list[int]:
-    """Retorna lista de setores de 4 KiB em [APP_MIN, APP_END) que diferem de stock."""
+def diff_sectors(current: bytes, stock: bytes, start: int = APP_MIN) -> list[int]:
+    """Retorna lista de setores de 4 KiB em [start, APP_END) que diferem de stock."""
     out = []
-    for addr in range(APP_MIN, APP_END, SECTOR):
+    for addr in range(start, APP_END, SECTOR):
         if current[addr:addr + SECTOR] != stock[addr:addr + SECTOR]:
             out.append(addr)
     return out
@@ -185,12 +201,12 @@ class Console(threading.Thread):
         return any(needle in line for line in self.lines)
 
 
-def find_ports() -> tuple[str | None, str]:
+def find_ports(uf2: str = UF2_NAME) -> tuple[str | None, str]:
     ports = sorted(p.device for p in list_ports.comports() if p.vid == VID and p.pid == PID)
     if not ports:
         sys.exit(
             "ERRO: placa RP2040-Zero com firmware de recuperacao (2E8A:000A) nao encontrada.\n"
-            f"Verifique se copiou {UF2_NAME} para o drive RPI-RP2 e reconectou o USB."
+            f"Verifique se copiou {uf2} para o drive RPI-RP2 e reconectou o USB."
         )
     data = None
     for p in ports:
@@ -311,11 +327,12 @@ def read_flash(s: serial.Serial, addr: int, length: int, label: str = "") -> byt
     return bytes(data)
 
 
-def write_sector(s: serial.Serial, addr: int, payload: bytes) -> None:
+def write_sector(s: serial.Serial, addr: int, payload: bytes, min_addr: int = APP_MIN,
+                 end_addr: int = APP_END) -> None:
     if len(payload) != SECTOR:
         raise ValueError("setor precisa ter 4096 bytes")
-    if addr < APP_MIN or addr >= APP_END or (addr % SECTOR):
-        sys.exit(f"ERRO DE SEGURANCA: tentativa de escrita fora de [{APP_MIN:#x}, {APP_END:#x}): {addr:#x}")
+    if addr < min_addr or addr >= end_addr or (addr % SECTOR):
+        sys.exit(f"ERRO DE SEGURANCA: tentativa de escrita fora de [{min_addr:#x}, {end_addr:#x}): {addr:#x}")
     crc = zlib.crc32(payload) & 0xFFFFFFFF
     s.reset_input_buffer()
     s.write(f"wsec {addr:#x} {crc:08X}\n".encode("ascii"))
@@ -349,14 +366,17 @@ def cmd_ports(args: argparse.Namespace) -> int:
     return 0
 
 
-def run_backup_and_maybe_restore(args: argparse.Namespace, do_restore: bool) -> int:
+def run_backup_and_maybe_restore(args: argparse.Namespace, do_restore: bool, fix_boot: bool = False) -> int:
     stock = load_verified_stock(args.fwsc)
+    write_min = BOOT_FIX_MIN if fix_boot else APP_MIN
+    want_win = BOOT_FIX_WIN if fix_boot else EXPECTED_WIN
+    want_uf2 = UF2_BOOT_NAME if fix_boot else UF2_NAME
     ts = time.strftime("%Y%m%d_%H%M%S")
     out_dir = ROOT / "backups" / ts
     out_dir.mkdir(parents=True, exist_ok=True)
     log_path = out_dir / "console.log"
 
-    console_port, data_port = find_ports()
+    console_port, data_port = find_ports(want_uf2)
     console = Console(console_port, log_path) if console_port else None
     if console:
         console.start()
@@ -376,10 +396,10 @@ def run_backup_and_maybe_restore(args: argparse.Namespace, do_restore: bool) -> 
         if kv.get("key") != EXPECTED_KEY:
             sys.exit(f"ERRO: chip key inesperado ({kv.get('key')}, esperado {EXPECTED_KEY})")
         win = kv.get("win")
-        if do_restore and win != EXPECTED_WIN:
+        if do_restore and win != want_win:
             sys.exit(
                 f"ERRO DE SEGURANCA: janela do firmware na RP2040-Zero eh {win!r} "
-                f"(esperado {EXPECTED_WIN!r}). Grave o {UF2_NAME} correto."
+                f"(esperado {want_win!r}). Grave na RP2040 o arquivo {want_uf2}."
             )
         print(f"Chip AC791N/WL82 OK | Flash JEDEC ID = {kv.get('id')} | Janela = {win}")
 
@@ -419,15 +439,25 @@ def run_backup_and_maybe_restore(args: argparse.Namespace, do_restore: bool) -> 
                 f"\nAVISO: a area de boot [0x00000, 0x06000) difere da V23 em "
                 f"{len(head_diffs)} byte(s) (primeiro em {head_diffs[0]:#08x})."
             )
-            print("Por seguranca, nada sera gravado automaticamente abaixo de 0x6000.")
-            if do_restore:
-                sys.exit("Interrompido: envie o console.log e o resumo acima antes de continuar.")
+            if head_diffs[0] < BOOT_FIX_MIN:
+                print("O inicio do bootloader (abaixo de 0x4000) tambem difere.")
+                if do_restore:
+                    sys.exit("Interrompido: nada foi gravado. Guarde a pasta de backup e veja no README "
+                             "quando usar o 6_FORCAR_V23_SEM_BACKUP.bat.")
+            elif not fix_boot:
+                print("Os primeiros 16 KiB estao corretos; so o fim do bootloader (0x4000-0x5FFF) foi alterado.")
+                print("Pode acontecer quando um firmware para versoes ate a 020 e gravado numa V23.")
+                if do_restore:
+                    sys.exit("Interrompido: nada foi gravado. Use o 5_REPARAR_BOOTLOADER.bat (veja o README).")
+        elif fix_boot and not getattr(args, "tudo", False):
+            print("\nO bootloader ja esta igual ao da V23: nao ha o que reparar nele.")
+            sys.exit(f"Nada foi gravado. Grave na RP2040 o {UF2_NAME} e use o 2_RESTAURAR_V23.bat.")
 
-        # 3) Diferencas na area de app [0x06000, 0x9F000)
-        sectors = diff_sectors(dump1, stock)
-        print(f"\n[2/4] Setores de 4 KiB diferentes da V23 original em [0x6000, 0x9F000): {len(sectors)}")
+        # 3) Diferencas na area permitida [write_min, 0x9F000)
+        sectors = diff_sectors(dump1, stock, write_min)
+        print(f"\n[2/4] Setores de 4 KiB diferentes da V23 original em [{write_min:#x}, 0x9F000): {len(sectors)}")
         if do_restore and getattr(args, "tudo", False):
-            sectors = list(range(APP_MIN, APP_END, SECTOR))
+            sectors = list(range(write_min, APP_END, SECTOR))
             print(f"  --tudo: regravando TODOS os {len(sectors)} setores da V23, mesmo os ja identicos.")
         if not sectors:
             print("A flash ja esta 100% identica ao firmware original V23!")
@@ -443,7 +473,9 @@ def run_backup_and_maybe_restore(args: argparse.Namespace, do_restore: bool) -> 
 
         if not args.yes:
             print("\nPronto para restaurar o firmware ORIGINAL BlackBox V23.")
-            print(f"Serao gravados {len(sectors)} setores em [0x6000, 0x9F000). VM/BTIF/USR/key_mac ficam intactos.")
+            print(f"Serao gravados {len(sectors)} setores em [{write_min:#x}, 0x9F000). VM/BTIF/USR/key_mac ficam intactos.")
+            if fix_boot:
+                print("ATENCAO: isto inclui o fim do bootloader (0x4000-0x5FFF). Os primeiros 16 KiB nao sao tocados.")
             ans = input("Digite SIM e pressione Enter para gravar: ").strip()
             if ans.upper() != "SIM":
                 print("Cancelado pelo usuario. Nada foi gravado (backup mantido).")
@@ -453,7 +485,7 @@ def run_backup_and_maybe_restore(args: argparse.Namespace, do_restore: bool) -> 
         print(f"\n[3/4] Gravando {len(sectors)} setores da V23 original (NAO desconecte!)...")
         t0 = time.time()
         for idx, addr in enumerate(sectors, 1):
-            write_sector(s, addr, stock[addr:addr + SECTOR])
+            write_sector(s, addr, stock[addr:addr + SECTOR], write_min)
             pct = idx * 100 // len(sectors)
             print(f"\r  Gravando: {pct:3d}%  ({idx}/{len(sectors)})  setor {addr:#08x}", end="", flush=True)
         print(f"\n  Gravacao concluida em {time.time() - t0:.1f} s!")
@@ -484,14 +516,91 @@ def run_backup_and_maybe_restore(args: argparse.Namespace, do_restore: bool) -> 
             console.close()
 
 
+def run_force(args: argparse.Namespace) -> int:
+    """Instala a V23 inteira e apaga as configuracoes, sem salvar backup."""
+    stock = load_verified_stock(args.fwsc)
+    target = stock + b"\xFF" * (FORCE_END - APP_END)
+    out_dir = ROOT / "backups" / (time.strftime("%Y%m%d_%H%M%S") + "_forcar")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    console_port, data_port = find_ports(UF2_FORCE_NAME)
+    console = Console(console_port, out_dir / "console.log") if console_port else None
+    if console:
+        console.start()
+    print(f"RP2040-Zero conectada: console={console_port}  data={data_port}")
+
+    s = open_data(data_port)
+    try:
+        if not uboot_ready(s):
+            s = wait_uboot(s, console, args.timeout)
+        info = request(s, "info", timeout=30.0)
+        print(f"Dispositivo: {info}")
+        if not info.startswith("OK"):
+            sys.exit(f"ERRO no comando info: {info}")
+        kv = parse_kv(info)
+        if kv.get("key") != EXPECTED_KEY:
+            sys.exit(f"ERRO: chip key inesperado ({kv.get('key')}, esperado {EXPECTED_KEY})")
+        if kv.get("win") != FORCE_WIN:
+            sys.exit(
+                f"ERRO DE SEGURANCA: janela do firmware na RP2040-Zero eh {kv.get('win')!r} "
+                f"(esperado {FORCE_WIN!r}). Grave na RP2040 o arquivo {UF2_FORCE_NAME}."
+            )
+
+        print("\n[1/3] Lendo as areas que devem ficar intactas (so para conferir no fim, nada e salvo)...")
+        boot = read_flash(s, 0, APP_MIN, "  B : ")
+        keep = read_flash(s, FORCE_END, FLASH_SIZE - FORCE_END, "  P : ")
+
+        # Bootloader: so os setores que diferem da V23. App e configuracoes: tudo.
+        sectors = [a for a in range(0, APP_MIN, SECTOR) if boot[a:a + SECTOR] != stock[a:a + SECTOR]]
+        print(f"  Setores do bootloader diferentes da V23: {len(sectors)}")
+        sectors += range(APP_MIN, FORCE_END, SECTOR)
+
+        if not args.yes:
+            print("\n*** INSTALACAO FORCADA, SEM BACKUP: NAO HA COMO DESFAZER ***")
+            print("  Apaga : o firmware atual e todas as configuracoes.")
+            print("  Grava : a V23 original completa.")
+            print("  Mantem: amps, caixas e presets de fabrica (nao vem no .fwsc) e os dados do aparelho.")
+            ans = input("Digite APAGAR e pressione Enter para continuar: ").strip()
+            if ans.upper() != "APAGAR":
+                print("Cancelado pelo usuario. Nada foi gravado.")
+                return 0
+
+        print(f"\n[2/3] Gravando {len(sectors)} setores (NAO desconecte!)...")
+        t0 = time.time()
+        for idx, addr in enumerate(sectors, 1):
+            write_sector(s, addr, target[addr:addr + SECTOR], 0, FORCE_END)
+            print(f"\r  Gravando: {idx * 100 // len(sectors):3d}%  ({idx}/{len(sectors)})  setor {addr:#08x}",
+                  end="", flush=True)
+        print(f"\n  Gravacao concluida em {time.time() - t0:.1f} s!")
+
+        print("\n[3/3] Releitura completa de 1 MiB para verificacao final...")
+        after = read_flash(s, 0, FLASH_SIZE, "  V : ")
+        if after[:FORCE_END] != target:
+            bad = next(i for i in range(FORCE_END) if after[i] != target[i])
+            sys.exit(f"ERRO CRITICO: divergencia pos-gravacao em {bad:#08x}! Rode este programa de novo.")
+        if after[FORCE_END:] != keep:
+            sys.exit("ERRO CRITICO: uma area protegida mudou!")
+        print("VERIFICACAO 100% OK:")
+        print("  [0x00000, 0x9F000) == BlackBox V23 original (byte a byte)")
+        print("  [0x9F000, 0xB2000) == vazio (a V23 recria as configuracoes ao ligar)")
+        print("  [0xB2000, 0x100000) == como estava")
+        print("\nReiniciando a BlackBox no firmware original V23 (runapp)...")
+        print(request(s, "runapp", timeout=10.0))
+        print("\nCONCLUIDO! Pode desconectar o cabo da RP2040-Zero e testar a BlackBox normalmente.")
+        return 0
+    finally:
+        s.close()
+        if console:
+            console.close()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Backup e restauracao da BlackBox V23 via RP2040-Zero")
-    ap.add_argument("cmd", choices=["selftest", "ports", "dump", "restore"])
+    ap.add_argument("cmd", choices=["selftest", "ports", "dump", "restore", "reparar-boot", "forcar"])
     ap.add_argument("--fwsc", default=None, help="Caminho do .fwsc V23 (padrao: procura em firmware_blackbox/)")
     ap.add_argument("--timeout", type=float, default=300.0)
     ap.add_argument("--yes", action="store_true", help="Nao pedir confirmacao interativa")
     ap.add_argument("--tudo", action="store_true",
-                    help="Regravar todos os 153 setores da V23, mesmo se ja estiverem identicos")
+                    help="Regravar todos os setores permitidos, mesmo se ja estiverem identicos")
     args = ap.parse_args()
 
     if args.cmd == "selftest":
@@ -500,7 +609,9 @@ def main() -> int:
         return cmd_ports(args)
     if args.cmd == "dump":
         return run_backup_and_maybe_restore(args, do_restore=False)
-    return run_backup_and_maybe_restore(args, do_restore=True)
+    if args.cmd == "forcar":
+        return run_force(args)
+    return run_backup_and_maybe_restore(args, do_restore=True, fix_boot=args.cmd == "reparar-boot")
 
 
 if __name__ == "__main__":
